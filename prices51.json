@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "rows": [
     {
       "id": "p51-lexus-LBX",
@@ -304,25 +304,25 @@
   "checks": [
     {
       "source": "Lexus 台灣",
-      "date": "2026-12-09",
-      "status": "完成",
-      "detail": "9/9 筆成功"
+      "date": "2026-12-10",
+      "status": "更新失敗・保留舊值",
+      "detail": "HTTPError HTTP Error 502: Bad Gateway"
     },
     {
       "source": "Toyota 台灣",
-      "date": "2026-12-09",
-      "status": "完成",
-      "detail": "2/2 筆成功"
+      "date": "2026-12-10",
+      "status": "更新失敗・保留舊值",
+      "detail": "HTTPError HTTP Error 502: Bad Gateway"
     },
     {
       "source": "Volvo 台灣",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "status": "更新失敗・保留舊值",
       "detail": "0/7 筆成功；EX30 未找到唯一可信價格；EX40 未找到唯一可信價格；XC40 未找到唯一可信價格；XC60 未找到唯一可信價格；XC60 未找到唯一可信價格；XC90 未找到唯一可信價格；XC90 未找到唯一可信價格"
     },
     {
       "source": "Audi Q7 台灣",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "status": "更新失敗・保留舊值",
       "detail": "HTTPError HTTP Error 403: Forbidden"
     }
