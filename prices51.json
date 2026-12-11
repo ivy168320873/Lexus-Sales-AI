@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-10",
+  "generated": "2026-12-11",
   "rows": [
     {
       "id": "p51-lexus-LBX",
@@ -9,7 +9,7 @@
       "trim": "車系價格區間",
       "lo": 1279000,
       "hi": 1690000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -20,7 +20,7 @@
       "trim": "車系價格區間",
       "lo": 1499000,
       "hi": 1719000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -31,7 +31,7 @@
       "trim": "車系價格區間",
       "lo": 1710000,
       "hi": 2845000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -42,7 +42,7 @@
       "trim": "車系價格區間",
       "lo": 2460000,
       "hi": 3610000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -53,7 +53,7 @@
       "trim": "車系價格區間",
       "lo": 2150000,
       "hi": 2550000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -64,7 +64,7 @@
       "trim": "車系價格區間",
       "lo": 1770000,
       "hi": 2500000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -75,7 +75,7 @@
       "trim": "車系價格區間",
       "lo": 1890000,
       "hi": 2140000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -86,7 +86,7 @@
       "trim": "車系價格區間",
       "lo": 4290000,
       "hi": 5960000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -97,7 +97,7 @@
       "trim": "車系價格區間",
       "lo": 5150000,
       "hi": 5900000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.lexus.com.tw/index.aspx?cs=dealers",
       "kind": "range"
     },
@@ -108,7 +108,7 @@
       "trim": "車系價格區間",
       "lo": 1040000,
       "hi": 1490000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.toyota.com.tw/",
       "kind": "range"
     },
@@ -119,7 +119,7 @@
       "trim": "車系價格區間",
       "lo": 3160000,
       "hi": 3300000,
-      "date": "2026-12-09",
+      "date": "2026-12-11",
       "source": "https://www.toyota.com.tw/",
       "kind": "range"
     },
@@ -304,25 +304,25 @@
   "checks": [
     {
       "source": "Lexus 台灣",
-      "date": "2026-12-10",
-      "status": "更新失敗・保留舊值",
-      "detail": "HTTPError HTTP Error 502: Bad Gateway"
+      "date": "2026-12-11",
+      "status": "完成",
+      "detail": "9/9 筆成功"
     },
     {
       "source": "Toyota 台灣",
-      "date": "2026-12-10",
-      "status": "更新失敗・保留舊值",
-      "detail": "HTTPError HTTP Error 502: Bad Gateway"
+      "date": "2026-12-11",
+      "status": "完成",
+      "detail": "2/2 筆成功"
     },
     {
       "source": "Volvo 台灣",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "status": "更新失敗・保留舊值",
       "detail": "0/7 筆成功；EX30 未找到唯一可信價格；EX40 未找到唯一可信價格；XC40 未找到唯一可信價格；XC60 未找到唯一可信價格；XC60 未找到唯一可信價格；XC90 未找到唯一可信價格；XC90 未找到唯一可信價格"
     },
     {
       "source": "Audi Q7 台灣",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "status": "更新失敗・保留舊值",
       "detail": "HTTPError HTTP Error 403: Forbidden"
     }
