@@ -54,3 +54,51 @@ window.consult52Open=function(){modal('線上購車諮詢名單','<p class="mute
 const link=()=>panel('<div class="row"><div><h3>線上購車諮詢 · 5.2</h3><p class="muted">私人名單同步／CSV 備援 · 只新增</p></div>'+btn('同步客戶','consult52Open()','')+'</div>');
 home=()=>link()+previous.home();more=()=>link()+previous.more();clients=()=>link()+previous.clients();render();
 })();
+
+/* 5.3: local-first public lead radar. No personal contact collection or automatic outreach. */
+(()=>{
+'use strict';
+const storage='scott-sales-ai-radar-v1', allowed=['待處理','已查看','已回覆','已同意接洽','已結案'];
+const prior={home,more,render};
+const str=(v,max=300)=>typeof v==='string'?v.trim().slice(0,max):'';
+function urlFor(s){
+ try{const u=new URL(s);if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+ const h=u.hostname.toLowerCase(),domains=['threads.net','threads.com','mobile01.com','dcard.tw','ptt.cc','facebook.com','instagram.com','8891.com.tw'];
+ if(!domains.some(d=>h===d||h.endsWith('.'+d)))return '';
+ u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|igshid|igsh)$/i.test(k))u.searchParams.delete(k);
+ return u.href;}catch{return ''}
+}
+function clean(x){
+ if(!x||typeof x!=='object'||Array.isArray(x))return null;
+ const url=urlFor(x.url),model=str(x.model,80),summary=str(x.summary,1000),posted=str(x.posted,80),platform=str(x.platform,40);
+ if(!url||!model||!summary||!platform||!posted||!Number.isFinite(Date.parse(posted))||Date.parse(posted)>Date.now()+300000)return null;
+ const score=Number(x.score);if(!Number.isFinite(score)||score<0||score>100)return null;
+ return {url,model,summary,posted,platform,region:str(x.region,80),score:Math.round(score),reply:str(x.reply,1000),status:allowed.includes(x.status)?x.status:allowed[0]};
+}
+function load(){let raw=localStorage.getItem(storage);if(raw===null)return [];let data=JSON.parse(raw);if(!Array.isArray(data))throw Error('雷達儲存格式異常');return data.map(clean).filter(Boolean);}
+function saveRadar(data){localStorage.setItem(storage,JSON.stringify(data))}
+function readRadar(){try{return load()}catch{return []}}
+function link(){const items=readRadar(),fresh=items.filter(x=>x.status===allowed[0]).length;return panel('<div class="row"><div><h3>智慧商機雷達</h3><p class="muted">公開購車需求 · 待處理 '+fresh+' 筆 · 不併入客戶資料</p></div>'+btn('開啟雷達',"go('radar53')",'')+'</div>')}
+function radar(){
+ let items;try{items=load()}catch{return '<h1 class="sectiontitle">智慧商機雷達</h1>'+panel('本機雷達資料無法讀取；原資料未覆寫。')}
+ items.sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
+ return '<h1 class="sectiontitle">智慧商機雷達</h1><p class="sub">ChatGPT 每小時偵測公開商機；貼上通知附帶的 JSON 即可更新。此頁不是即時自動同步。</p><div class="grid">'+stat('待處理',items.filter(x=>x.status===allowed[0]).length)+stat('高意願（80 分以上）',items.filter(x=>x.score>=80&&x.status!=='已結案').length)+'</div>'+sec('匯入偵測結果')+panel('<div class="field"><label for="radarInput53">貼上通知的 JSON</label><textarea id="radarInput53" placeholder="貼上完整 JSON 陣列"></textarea></div><button class="btn" onclick="radarImport53()">匯入／去重</button><p id="radarMsg53" class="muted" role="status"></p>')+sec('商機清單')+panel(items.map((x,i)=>'<div class="item"><div class="row"><strong>'+e(x.model)+'</strong><span class="pill '+(x.score>=80?'hot':'')+'">'+x.score+' 分</span></div><p>'+e([x.platform,x.posted,x.region].filter(Boolean).join(' · '))+'</p><p>'+e(x.summary)+'</p>'+(x.reply?'<div class="draft">'+e(x.reply)+'</div>':'')+'<div class="actions"><a class="btn outline small" href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">原文</a>'+(x.reply?btn('複製回覆','radarCopy53('+i+')','outline small'):'')+'<select class="search" aria-label="商機進度" onchange="radarStatus53('+i+',this.value)">'+allowed.map(s=>'<option '+(s===x.status?'selected':'')+'>'+e(s)+'</option>').join('')+'</select></div></div>').join('')||empty('尚未匯入真實商機'))+'<div class="note">分數是購車意願評估，不是成交機率。僅限公開來源，請遵守平台規範。確認對方同意接洽後，再使用原有 CRM 新增客戶。雷達資料僅存於此裝置、與 CRM 備份分開。</div>'+btn('匯出雷達備份','radarExport53()','outline');
+}
+const sorted=()=>load().sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
+window.radarImport53=()=>{
+ const msg=$('radarMsg53');try{
+ let raw=$('radarInput53').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ if(raw.length>500000)throw Error('資料超過上限');
+ let incoming=JSON.parse(raw);if(!Array.isArray(incoming)||!incoming.length||incoming.length>200)throw Error('請貼上 1–200 筆 JSON 陣列');
+ let parsed=incoming.map(clean);if(parsed.some(x=>!x))throw Error('欄位、日期、網址或分數格式錯誤，未匯入任何資料');
+ let existing=load(),seen=new Set(existing.map(x=>x.url)),added=0;
+ for(const item of parsed){if(seen.has(item.url))continue;seen.add(item.url);existing.push({...item,status:allowed[0]});added++}
+ if(existing.length>3000)throw Error('已達本機清單上限，請先匯出備份');
+ saveRadar(existing);render();toast('新增 '+added+' 筆；略過重複 '+(parsed.length-added)+' 筆');
+ }catch(err){msg.textContent=String(err.message||err)}
+};
+window.radarStatus53=(i,status)=>{try{if(!allowed.includes(status))return;let items=sorted();if(!items[i])return;items[i].status=status;saveRadar(items);render();toast('已更新商機進度')}catch{toast('更新失敗，請確認儲存空間')}};
+window.radarCopy53=i=>{try{let item=sorted()[i];if(item?.reply)copyText(item.reply)}catch{toast('讀取失敗')}};
+window.radarExport53=()=>{try{downloadFile(JSON.stringify(load(),null,2),'SalesAI-radar-'+today()+'.json','application/json')}catch{toast('匯出失敗')}};
+home=()=>link()+prior.home();more=()=>link()+prior.more();render=()=>{if(page!=='radar53'){prior.render();return}$('main').innerHTML=radar();$('nav').innerHTML=tabs.map(([p,t])=>'<button class="'+(p==='more'?'active':'')+'" onclick="go(\''+p+'\')">'+icon(p)+e(t)+'</button>').join('')};render();
+})();
