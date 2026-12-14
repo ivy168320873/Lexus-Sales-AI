@@ -77,14 +77,72 @@ function clean(x){
 }
 function load(){let raw=localStorage.getItem(storage);if(raw===null)return [];let data=JSON.parse(raw);if(!Array.isArray(data))throw Error('雷達儲存格式異常');return data.map(clean).filter(Boolean);}
 function saveRadar(data){localStorage.setItem(storage,JSON.stringify(data))}
-function readRadar(){try{return load()}catch{return []}}
+function readRadar(){try{return display54()}catch{return []}}
+
+let rendered54=[],cloud54=[],cloudKey54='',cloudUrl54='',cloudBusy54=false,cloudAt54='',cloudError54='';
+const endpointKey54='scott-radar54-endpoint';
+function endpoint54(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='script.google.com'&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)?u.href:''}catch{return ''}}
+function remembered54(){try{return endpoint54(localStorage.getItem(endpointKey54)||'')}catch{return ''}}
+function display54(){const m=new Map(load().map(x=>[x.url,x]));for(const x of cloud54)m.set(x.url,x);return [...m.values()]}
+function cloudPanel54(){
+ const connected=!!cloudKey54, last=cloudAt54?new Date(cloudAt54).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):'尚未成功同步';
+ return sec('私人雲端同步 · 5.4')+panel('<p class="muted">'+(connected?'已登入 · 開啟期間每 3 分鐘同步':'尚未連接；本機功能仍可使用')+'</p><p class="muted">最後成功同步：'+e(last)+'</p>'+(cloudError54?'<p role="status">'+e(cloudError54)+'</p>':'')+(connected?btn('立即同步','radarRefresh54(true)','')+btn('登出雲端','radarLogout54()','outline'):'<div class="field"><label for="radarEndpoint54">Apps Script 部署網址（/exec）</label><input id="radarEndpoint54" type="url" autocomplete="off" value="'+e(remembered54())+'"></div><div class="field"><label for="radarKey54">私人同步金鑰（不儲存）</label><input id="radarKey54" type="password" autocomplete="off"></div>'+btn('連接並同步','radarLogin54()','')+'<p class="muted">首次需在私人商機試算表部署接口。金鑰只保留於目前開啟的頁面。</p>'));
+}
+async function call54(action,extra={},key=cloudKey54,url=cloudUrl54){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+ try{
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key,...extra}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ctl.signal});
+  if(!r.ok)throw Error('接口回應 '+r.status);
+  const x=await r.json();if(!x.ok)throw Error(({UNAUTHORIZED:'金鑰錯誤或已更換',CONFLICT:'其他裝置已更新，請同步後再試',NOT_UNIQUE:'雲端原文網址不存在或重複',BUSY:'雲端忙碌，請重試',SERVER_ERROR:'雲端接口錯誤',POST_REQUIRED:'接口部署錯誤'})[x.error]||'雲端拒絕操作');
+  return x;
+ }finally{clearTimeout(timer)}
+}
+function apply54(x){
+ if(!Array.isArray(x.items)||x.items.length>10000)throw Error('雲端資料格式錯誤');
+ const items=x.items.map(raw=>{const v=clean(raw);return v?{...v,cloudRawUrl:raw.url,score_reason:str(raw.score_reason,400),detected_at:str(raw.detected_at,80)}:null});
+ if(items.some(v=>!v))throw Error('雲端含無效資料；本機紀錄未改動');
+ const urls=new Set();for(const v of items){if(urls.has(v.url))throw Error('雲端有重複原文，請先在試算表確認');urls.add(v.url)}
+ cloud54=items;cloudAt54=x.synced_at||new Date().toISOString();cloudError54='';
+}
+function redraw54(force=false){
+ if(!['home','more','radar53'].includes(page))return;
+ if(!force&&page==='radar53'&&($('radarInput53')?.value||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)))return;
+ render();
+}
+window.radarLogin54=async()=>{
+ if(cloudBusy54)return;
+ const url=endpoint54($('radarEndpoint54')?.value||''),key=$('radarKey54')?.value.trim()||'';
+ if(!url||!/^[a-fA-F0-9]{64}$/.test(key)){toast('請輸入正確的 /exec 網址及 64 字元金鑰');return}
+ cloudBusy54=true;try{
+  apply54(await call54('list',{},key,url));cloudKey54=key;cloudUrl54=url;
+  try{localStorage.setItem(endpointKey54,url)}catch{}
+  redraw54(true);toast('雲端同步成功');
+ }catch(err){toast('連線失敗：'+err.message)}finally{cloudBusy54=false}
+};
+window.radarRefresh54=async(manual=false)=>{
+ if(!cloudKey54||cloudBusy54)return;
+ cloudBusy54=true;try{apply54(await call54('list'));redraw54();if(manual)toast('已同步 '+cloud54.length+' 筆雲端商機')}
+ catch(err){cloudError54='同步失敗：'+err.message;redraw54();if(manual)toast(cloudError54)}finally{cloudBusy54=false}
+};
+window.radarLogout54=()=>{if(cloudBusy54){toast('同步中，請稍後操作');return}cloud54=[];cloudKey54='';cloudUrl54='';cloudAt54='';cloudError54='';redraw54(true)};
+async function status54(item,status){
+ if(cloudBusy54){toast('同步中，請重試');redraw54(true);return}
+ cloudBusy54=true;try{
+  await call54('status',{url:item.cloudRawUrl,status,expected:item.status});
+  item.status=status;
+  try{apply54(await call54('list'));toast('雲端進度已更新')}catch(err){cloudError54='進度已寫入；重新讀取失敗：'+err.message;toast(cloudError54)}
+ }catch(err){cloudError54=err.message;toast(err.message)}finally{cloudBusy54=false;redraw54(true)}
+}
+setInterval(()=>{if(!document.hidden)window.radarRefresh54()},180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.radarRefresh54()});
+
 function link(){const items=readRadar(),fresh=items.filter(x=>x.status===allowed[0]).length;return panel('<div class="row"><div><h3>智慧商機雷達</h3><p class="muted">公開購車需求 · 待處理 '+fresh+' 筆 · 不併入客戶資料</p></div>'+btn('開啟雷達',"go('radar53')",'')+'</div>')}
 function radar(){
- let items;try{items=load()}catch{return '<h1 class="sectiontitle">智慧商機雷達</h1>'+panel('本機雷達資料無法讀取；原資料未覆寫。')}
- items.sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
- return '<h1 class="sectiontitle">智慧商機雷達</h1><p class="sub">ChatGPT 每小時偵測公開商機；貼上通知附帶的 JSON 即可更新。此頁不是即時自動同步。</p><div class="grid">'+stat('待處理',items.filter(x=>x.status===allowed[0]).length)+stat('高意願（80 分以上）',items.filter(x=>x.score>=80&&x.status!=='已結案').length)+'</div>'+sec('匯入偵測結果')+panel('<div class="field"><label for="radarInput53">貼上通知的 JSON</label><textarea id="radarInput53" placeholder="貼上完整 JSON 陣列"></textarea></div><button class="btn" onclick="radarImport53()">匯入／去重</button><p id="radarMsg53" class="muted" role="status"></p>')+sec('商機清單')+panel(items.map((x,i)=>'<div class="item"><div class="row"><strong>'+e(x.model)+'</strong><span class="pill '+(x.score>=80?'hot':'')+'">'+x.score+' 分</span></div><p>'+e([x.platform,x.posted,x.region].filter(Boolean).join(' · '))+'</p><p>'+e(x.summary)+'</p>'+(x.reply?'<div class="draft">'+e(x.reply)+'</div>':'')+'<div class="actions"><a class="btn outline small" href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">原文</a>'+(x.reply?btn('複製回覆','radarCopy53('+i+')','outline small'):'')+'<select class="search" aria-label="商機進度" onchange="radarStatus53('+i+',this.value)">'+allowed.map(s=>'<option '+(s===x.status?'selected':'')+'>'+e(s)+'</option>').join('')+'</select></div></div>').join('')||empty('尚未匯入真實商機'))+'<div class="note">分數是購車意願評估，不是成交機率。僅限公開來源，請遵守平台規範。確認對方同意接洽後，再使用原有 CRM 新增客戶。雷達資料僅存於此裝置、與 CRM 備份分開。</div>'+btn('匯出雷達備份','radarExport53()','outline');
+ let items;try{items=display54()}catch{return '<h1 class="sectiontitle">智慧商機雷達</h1>'+panel('本機雷達資料無法讀取；原資料未覆寫。')}
+ items.sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));rendered54=items;
+ return '<h1 class="sectiontitle">智慧商機雷達</h1><p class="sub">ChatGPT 定期偵測公開商機；登入後同步私人雲端資料庫，本機 JSON 匯入仍保留。</p><div class="grid">'+stat('待處理',items.filter(x=>x.status===allowed[0]).length)+stat('高意願（80 分以上）',items.filter(x=>x.score>=80&&x.status!=='已結案').length)+'</div>'+cloudPanel54()+sec('匯入偵測結果')+panel('<div class="field"><label for="radarInput53">貼上通知的 JSON</label><textarea id="radarInput53" placeholder="貼上完整 JSON 陣列"></textarea></div><button class="btn" onclick="radarImport53()">匯入／去重</button><p id="radarMsg53" class="muted" role="status"></p>')+sec('商機清單')+panel(items.map((x,i)=>'<div class="item"><div class="row"><strong>'+e(x.model)+'</strong><span class="pill '+(x.score>=80?'hot':'')+'">'+x.score+' 分</span></div><p>'+e([x.platform,x.posted,x.region].filter(Boolean).join(' · '))+'</p><p>'+e(x.summary)+'</p>'+(x.cloudRawUrl?'<p class="muted">雲端商機'+(x.score_reason?' · '+e(x.score_reason):'')+'</p>':'<p class="muted">本機商機</p>')+(x.reply?'<div class="draft">'+e(x.reply)+'</div>':'')+'<div class="actions"><a class="btn outline small" href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">原文</a>'+(x.reply?btn('複製回覆','radarCopy53('+i+')','outline small'):'')+'<select class="search" aria-label="商機進度" onchange="radarStatus53('+i+',this.value)">'+allowed.map(s=>'<option '+(s===x.status?'selected':'')+'>'+e(s)+'</option>').join('')+'</select></div></div>').join('')||empty('尚未匯入真實商機'))+'<div class="note">分數是購車意願評估，不是成交機率。僅限公開來源，請遵守平台規範。確認對方同意接洽後，再使用原有 CRM 新增客戶。本機與雲端商機分開保存；同網址以雲端進度為準，均不併入 CRM。</div>'+btn('匯出雷達備份','radarExport53()','outline');
 }
-const sorted=()=>load().sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
+const sorted=()=>rendered54;
 window.radarImport53=()=>{
  const msg=$('radarMsg53');try{
  let raw=$('radarInput53').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
@@ -97,8 +155,8 @@ window.radarImport53=()=>{
  saveRadar(existing);render();toast('新增 '+added+' 筆；略過重複 '+(parsed.length-added)+' 筆');
  }catch(err){msg.textContent=String(err.message||err)}
 };
-window.radarStatus53=(i,status)=>{try{if(!allowed.includes(status))return;let items=sorted();if(!items[i])return;items[i].status=status;saveRadar(items);render();toast('已更新商機進度')}catch{toast('更新失敗，請確認儲存空間')}};
+window.radarStatus53=(i,status)=>{try{if(!allowed.includes(status))return;let items=sorted();if(!items[i])return;const item=items[i];if(item.cloudRawUrl){status54(item,status);return}const local=load(),hit=local.find(x=>x.url===item.url);if(!hit)return;hit.status=status;saveRadar(local);render();toast('已更新商機進度')}catch{toast('更新失敗，請確認儲存空間')}};
 window.radarCopy53=i=>{try{let item=sorted()[i];if(item?.reply)copyText(item.reply)}catch{toast('讀取失敗')}};
-window.radarExport53=()=>{try{downloadFile(JSON.stringify(load(),null,2),'SalesAI-radar-'+today()+'.json','application/json')}catch{toast('匯出失敗')}};
+window.radarExport53=()=>{try{downloadFile(JSON.stringify(display54().map(({cloudRawUrl,...x})=>x),null,2),'SalesAI-radar-'+today()+'.json','application/json')}catch{toast('匯出失敗')}};
 home=()=>link()+prior.home();more=()=>link()+prior.more();render=()=>{if(page!=='radar53'){prior.render();return}$('main').innerHTML=radar();$('nav').innerHTML=tabs.map(([p,t])=>'<button class="'+(p==='more'?'active':'')+'" onclick="go(\''+p+'\')">'+icon(p)+e(t)+'</button>').join('')};render();
 })();
