@@ -79,7 +79,7 @@ function load(){let raw=localStorage.getItem(storage);if(raw===null)return [];le
 function saveRadar(data){localStorage.setItem(storage,JSON.stringify(data))}
 function readRadar(){try{return display54()}catch{return []}}
 
-let cloud54=[],cloudKey54='',cloudUrl54='',cloudBusy54=false,cloudAt54='',cloudError54='';
+let rendered54=[],cloud54=[],cloudKey54='',cloudUrl54='',cloudBusy54=false,cloudAt54='',cloudError54='';
 const endpointKey54='scott-radar54-endpoint';
 function endpoint54(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='script.google.com'&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)?u.href:''}catch{return ''}}
 function remembered54(){try{return endpoint54(localStorage.getItem(endpointKey54)||'')}catch{return ''}}
@@ -139,10 +139,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.rad
 function link(){const items=readRadar(),fresh=items.filter(x=>x.status===allowed[0]).length;return panel('<div class="row"><div><h3>智慧商機雷達</h3><p class="muted">公開購車需求 · 待處理 '+fresh+' 筆 · 不併入客戶資料</p></div>'+btn('開啟雷達',"go('radar53')",'')+'</div>')}
 function radar(){
  let items;try{items=display54()}catch{return '<h1 class="sectiontitle">智慧商機雷達</h1>'+panel('本機雷達資料無法讀取；原資料未覆寫。')}
- items.sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
+ items.sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));rendered54=items;
  return '<h1 class="sectiontitle">智慧商機雷達</h1><p class="sub">ChatGPT 定期偵測公開商機；登入後同步私人雲端資料庫，本機 JSON 匯入仍保留。</p><div class="grid">'+stat('待處理',items.filter(x=>x.status===allowed[0]).length)+stat('高意願（80 分以上）',items.filter(x=>x.score>=80&&x.status!=='已結案').length)+'</div>'+cloudPanel54()+sec('匯入偵測結果')+panel('<div class="field"><label for="radarInput53">貼上通知的 JSON</label><textarea id="radarInput53" placeholder="貼上完整 JSON 陣列"></textarea></div><button class="btn" onclick="radarImport53()">匯入／去重</button><p id="radarMsg53" class="muted" role="status"></p>')+sec('商機清單')+panel(items.map((x,i)=>'<div class="item"><div class="row"><strong>'+e(x.model)+'</strong><span class="pill '+(x.score>=80?'hot':'')+'">'+x.score+' 分</span></div><p>'+e([x.platform,x.posted,x.region].filter(Boolean).join(' · '))+'</p><p>'+e(x.summary)+'</p>'+(x.cloudRawUrl?'<p class="muted">雲端商機'+(x.score_reason?' · '+e(x.score_reason):'')+'</p>':'<p class="muted">本機商機</p>')+(x.reply?'<div class="draft">'+e(x.reply)+'</div>':'')+'<div class="actions"><a class="btn outline small" href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">原文</a>'+(x.reply?btn('複製回覆','radarCopy53('+i+')','outline small'):'')+'<select class="search" aria-label="商機進度" onchange="radarStatus53('+i+',this.value)">'+allowed.map(s=>'<option '+(s===x.status?'selected':'')+'>'+e(s)+'</option>').join('')+'</select></div></div>').join('')||empty('尚未匯入真實商機'))+'<div class="note">分數是購車意願評估，不是成交機率。僅限公開來源，請遵守平台規範。確認對方同意接洽後，再使用原有 CRM 新增客戶。本機與雲端商機分開保存；同網址以雲端進度為準，均不併入 CRM。</div>'+btn('匯出雷達備份','radarExport53()','outline');
 }
-const sorted=()=>display54().sort((a,b)=>b.score-a.score||Date.parse(b.posted)-Date.parse(a.posted));
+const sorted=()=>rendered54;
 window.radarImport53=()=>{
  const msg=$('radarMsg53');try{
  let raw=$('radarInput53').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
