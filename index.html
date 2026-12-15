@@ -63,4 +63,16 @@ async function secureBackup31(importing){let status=$('secureStatus31'),button=$
 
 render();
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('離線快取未啟用',err));}
-</script><script src="./crm4.js"></script><script src="./market5.js"></script><script src="./consultation52.js"></script></body></html>
+</script><script src="./crm4.js"></script><script src="./market5.js"></script><script src="./consultation52.js"></script><script>
+(function(){
+const stampKey='scott-sales-ai-backup55';
+function last(){try{return localStorage.getItem(stampKey)||''}catch{return ''}}
+function health(){
+ const stamp=last(),age=stamp?(Date.now()-Date.parse(stamp))/86400000:Infinity;
+ let storage='尚未驗證';try{const raw=localStorage.getItem(KEY);storage=raw===null?'尚無已儲存資料':Array.isArray(JSON.parse(raw).clients)?'可讀取':'格式異常'}catch{storage='讀取失敗'}
+ return panel('<h2>系統健康中心 · 5.5 開發版</h2><p>本機 CRM：'+e(storage)+'</p><p>網路：'+(navigator.onLine?'裝置回報連線中':'離線')+'</p><p>加密能力：'+(window.isSecureContext&&window.crypto?.subtle?'可用':'不可用')+'</p><p>最近手動確認備份：'+e(stamp?new Date(stamp).toLocaleString('zh-TW'):'尚未確認')+'</p><p class="muted">'+(age>7?'建議立即建立加密備份。':'備份確認在七天內。')+' 此時間為使用者確認，非雲端驗證。</p>'+btn('建立加密備份','backupDialog31(false)','')+btn('確認已安全保存備份','confirmBackup55()','outline')+'<p class="muted">CRM 尚未雲端化；Gmail、排程及雷達服務須分別驗證。請勿將公司個資存入未獲授權的服務。</p>');
+}
+window.confirmBackup55=function(){if(!confirm('確認已下載加密備份，並存放於經授權的安全位置？'))return;try{localStorage.setItem(stampKey,new Date().toISOString());render();toast('已記錄備份確認時間')}catch{toast('無法儲存確認時間')}};
+const previous=settings;settings=function(){return previous()+health()};
+})();
+</script></body></html>
