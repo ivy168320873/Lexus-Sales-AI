@@ -4,7 +4,7 @@
 const ADMIN='https://scott-lexus-consultation.vercel.app/api/admin';
 const HEAD=['收件時間','姓名','聯絡方式','車款','預算','購車時間','分級','用車需求','重視項目','服務','備註','進度','聯繫紀錄'];
 const previous={home,more,clients};
-let busy=false;
+let busy=false, os6ConsultLast='';window.os6ConsultSummary=()=>({last:os6ConsultLast});
 function parseCSV(raw){
  const s=String(raw).replace(/^\uFEFF/,'');let rows=[],row=[],v='',quoted=false,closed=false;
  for(let i=0;i<s.length;i++){let c=s[i];if(quoted){if(c==='"'){if(s[i+1]==='"'){v+='"';i++}else{quoted=false;closed=true}}else v+=c;continue}
@@ -47,7 +47,7 @@ async function run(mode){
  for(let row of rows){let key=await rowKey(row),contact=contactKey(row[2]);if(keys.has(key)||keys.has('consult_'+key)){repeat++;continue}if(contacts.has(contact)||names.has(unquote(row[1]).trim().toLowerCase())){conflicts++;continue}let c=makeClient(row,key);added.push(c);keys.add(key);contacts.add(contact)}
  if(!$('consultStatus52'))return;if(snapshot!==localStorage.getItem(KEY)||initial!==JSON.stringify(S))throw Error('同步期間資料變更，請重新整理再試');
  if(added.length){let before=S;S={...S,clients:[...S.clients,...added]};if(!save()){S=before;throw Error('儲存失敗，未匯入')}render()}
- status('完成：新增 '+added.length+' 筆；已匯入 '+repeat+' 筆；可能重複 '+conflicts+' 筆（略過，不覆蓋）。');if(file)file.value='';
+ os6ConsultLast=new Date().toISOString();if(page==='home')render();status('完成：新增 '+added.length+' 筆；已匯入 '+repeat+' 筆；可能重複 '+conflicts+' 筆（略過，不覆蓋）。');if(file)file.value='';
  }catch(err){status('未完成：'+(err instanceof TypeError?'連線或瀏覽器權限失敗，可使用 CSV 備用匯入。':String(err.message||err)))}finally{pw='';lock(false)}
 }
 window.consult52Open=function(){modal('線上購車諮詢名單','<p class="muted">只新增到此裝置，不覆蓋既有客戶、報價或追蹤紀錄。可能重複的客戶會略過，請至私人後台確認。</p><div class="field"><label for="consultPass52">私人後台密碼（不儲存）</label><input id="consultPass52" type="password" autocomplete="off" placeholder="輸入 scott 目前密碼"></div><button type="button" class="btn" id="consultSync52">同步線上名單</button><p><a href="'+ADMIN+'" target="_blank" rel="noopener noreferrer">開啟私人後台</a> · <a href="'+ADMIN+'?export=csv" target="_blank" rel="noopener noreferrer">下載本頁 CSV</a></p><div class="field"><label for="consultCsv52">備用 CSV 匯入</label><input id="consultCsv52" type="file" accept=".csv,text/csv"></div><button type="button" class="btn outline" id="consultFile52">匯入 CSV（只新增）</button><p id="consultStatus52" role="status" class="muted" style="white-space:pre-wrap"></p><div class="note">名單為單向匯入，本機資料不會回寫雲端；跨裝置請使用原有加密備份。客戶只同意本次購車諮詢，不代表同意行銷。</div>');$('consultSync52').onclick=()=>run('online');$('consultFile52').onclick=()=>run('file');lock(busy)};
@@ -84,6 +84,7 @@ const endpointKey54='scott-radar54-endpoint';
 function endpoint54(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='script.google.com'&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)?u.href:''}catch{return ''}}
 function remembered54(){try{return endpoint54(localStorage.getItem(endpointKey54)||'')}catch{return ''}}
 function display54(){const m=new Map(load().map(x=>[x.url,x]));for(const x of cloud54)m.set(x.url,x);return [...m.values()]}
+window.os6RadarSummary=()=>{try{const items=display54();return {available:true,pending:items.filter(x=>x.status===allowed[0]).length,high:items.filter(x=>x.score>=80&&x.status!=='已結案').length,connected:!!cloudKey54,last:cloudAt54||''}}catch{return {available:false,connected:!!cloudKey54,last:cloudAt54||''}}};
 function cloudPanel54(){
  const connected=!!cloudKey54, last=cloudAt54?new Date(cloudAt54).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):'尚未成功同步';
  return sec('私人雲端同步 · 5.4')+panel('<p class="muted">'+(connected?'已登入 · 開啟期間每 3 分鐘同步':'尚未連接；本機功能仍可使用')+'</p><p class="muted">最後成功同步：'+e(last)+'</p>'+(cloudError54?'<p role="status">'+e(cloudError54)+'</p>':'')+(connected?btn('立即同步','radarRefresh54(true)','')+btn('登出雲端','radarLogout54()','outline'):'<div class="field"><label for="radarEndpoint54">Apps Script 部署網址（/exec）</label><input id="radarEndpoint54" type="url" autocomplete="off" value="'+e(remembered54())+'"></div><div class="field"><label for="radarKey54">私人同步金鑰（不儲存）</label><input id="radarKey54" type="password" autocomplete="off"></div>'+btn('連接並同步','radarLogin54()','')+'<p class="muted">首次需在私人商機試算表部署接口。金鑰只保留於目前開啟的頁面。</p>'));
