@@ -88,7 +88,7 @@ window.sync61Now=()=>{paused=false;cycle('manual')};
 window.sync61Logout=()=>{if(busy)return stateText('同步中，請等本次操作結束再登出');epoch++;auth='';pass='';verified=false;forgetTrusted();paused=false;conflict=null;clearTimeout(timer);stateText('已登出並清除裝置記憶，資料保留在此裝置');sync61Open()};
 window.sync61Backup=async()=>{if(!pass||busy)return;busy=true;try{let encrypted=await encrypt31(snapshot(),pass);downloadFile(JSON.stringify(encrypted),'SalesOS61-'+today()+'.salesai','application/json');stateText('已提出加密備份下載；請確認檔案保存成功，再選擇版本。')}catch(err){stateText('備份失敗：'+err.message)}finally{busy=false}};
 window.sync61Choose=mode=>{if(busy||!auth||!conflict)return;if(mode==='init'&&conflict.kind==='empty'&&!meta()){if(confirm('確定這是資料最完整的裝置，並以目前資料建立新雲端版本？'))cycle('init');return}if(!['local','cloud'].includes(mode)||conflict.kind!=='different')return;if(confirm(mode==='cloud'?'確定已保存本機加密備份，並採用雲端版本？':'確定已備份，並以本機版本更新雲端？舊雲端會保留歷史快照。'))cycle(mode)};
-const link=()=>panel('<div class="row"><div><h3>私人雲端同步 · 6.1</h3><p id="sync61HomeStatus" class="muted">'+e(message)+'</p></div>'+btn('雲端同步','sync61Open()','')+'</div>');
+const link=()=>'<div class="os7-syncstrip"><div><strong>私人雲端同步</strong><p id="sync61HomeStatus" role="status">'+e(message)+'</p></div>'+btn('同步／登入','sync61Open()','outline small')+'</div>';
 home=()=>link()+previous.home();more=()=>link()+previous.more();
 setInterval(()=>cycle(),30000);window.addEventListener('online',()=>cycle());document.addEventListener('visibilitychange',()=>{if(!document.hidden)cycle()});
 render();
