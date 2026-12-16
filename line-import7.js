@@ -33,7 +33,7 @@ function planLine(state,parsed,opts,clock){
 function storageMatches(){try{const stored=localStorage.getItem(KEY);return stored===null?JSON.stringify(S)===JSON.stringify(blank()):JSON.stringify(normalize(JSON.parse(stored)))===JSON.stringify(S)}catch{return false}}
 const oldHome=home,oldMore=more;
 const entry=()=>panel('<h3>LINE 購車需求匯入</h3><p class="muted">由 LINE 複製已同意的需求摘要，核對身分後建檔。沿用既有 CRM 及登入後加密同步。</p>'+btn('匯入 LINE 需求','line7Open()',''));
-home=()=>entry()+oldHome();more=()=>entry()+oldMore();
+home=()=>oldHome();more=()=>entry()+oldMore();
 let pending=null;
 window.line7Open=function(){pending=null;modal('LINE 購車需求匯入 · 7.0','<p>僅限客戶明確授權及公司允許的資料。不要貼證件、金融資料或完整聊天紀錄。</p><div class="field"><label for="line7Raw">完整需求摘要</label><textarea id="line7Raw" maxlength="1000" rows="8" placeholder="【購車需求｜同意提供】..."></textarea></div>'+btn('檢查摘要','line7Preview()','')+'<p id="line7Error" role="status"></p>')};
 window.line7Preview=function(){try{pending=parseLine($('line7Raw').value);const options=[['','新增客戶'],...S.clients.map(c=>[c.id,(c.name||'未命名')+'｜'+(c.model||'未定')+'｜'+(c.stage||'')])];modal('核對客戶與授權','<div style="white-space:pre-wrap">'+e(pending.canonical)+'</div>'+sel('選擇既有客戶或新增','line7Existing',options,'')+field('新客戶稱呼（既有客戶可留空）','line7Name','','text','maxlength="80"')+'<label style="display:flex;gap:8px;align-items:flex-start;margin:16px 0"><input type="checkbox" id="line7Authorized">已確認客戶允許記錄至 CRM、後續聯絡及公司允許此資料處理；此摘要本身不等同外部 CRM 授權。</label><p class="muted">已有客戶只附加需求紀錄，不覆寫既有資料；停止聯絡／已成交者不自動建檔。</p>'+btn('確認匯入','line7Commit()','')+btn('取消','line7Open()','outline')+'<p id="line7Error" role="status"></p>')}catch(err){$('line7Error').textContent=err.message}};
