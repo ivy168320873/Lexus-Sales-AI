@@ -15,7 +15,7 @@ test('LINE import UI and persistence flow, synthetic data only',()=>{
  vm.runInNewContext(source,env,{timeout:1000});
  function open(raw=sample){window.line7Open();nodes.line7Raw.value=raw;window.line7Preview()}
  function submit({id='',name='',consent=true}={}){nodes.f_line7Existing.value=id;nodes.f_line7Name.value=name;nodes.line7Authorized.checked=consent;window.line7Commit()}
- assert.ok(env.home().includes('home')&&env.more().includes('more')&&env.home().includes('LINE'));
+ assert.ok(env.home().includes('home')&&env.more().includes('more')&&!env.home().includes('LINE')&&env.more().includes('LINE'));
  open('一般聊天');assert.ok(nodes.line7Error.textContent);
  open();submit({name:'測試客戶',consent:false});assert.equal(env.S.clients.length,0);assert.ok(nodes.line7Error.textContent);
  submit({name:'測試客戶'});assert.equal(env.S.clients.length,1);assert.equal(env.S.tasks.length,1);assert.equal(env.S.logs.length,1);
