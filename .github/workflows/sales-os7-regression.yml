@@ -1,7 +1,7 @@
 name: Sales OS 7.1 isolated regression
 on:
   push:
-    branches: [sales-os7-line-integration]
+    branches: [sales-os7-line-integration, test/line-followup-20261226]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test tests/line-import7.test.cjs
+      - run: node tests/line-followup8.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/mobile7.browser.cjs
