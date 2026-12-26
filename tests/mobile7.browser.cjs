@@ -37,6 +37,18 @@ async function main(){
   await p.locator('#f_paymentMode').selectOption('cash');assert.equal(await p.locator('#quoteDockPayment').innerText(),'無貸款');assert.equal(await p.locator('#f_down').isVisible(),false);
   await p.locator('#quoteDockSave').click();await p.waitForFunction(()=>S.quotes.length===1);assert.equal(await p.evaluate(()=>S.quotes[0].paymentMode),'cash');
   await p.reload();await p.waitForFunction(()=>S.clients.length===1&&S.quotes.length===1&&S.logs.length===1);
+  // Dual LINE queue: use only the synthetic client and fake timestamps.
+  await p.evaluate(()=>{go('home');line8Open()});
+  await p.locator('#f_line8Client').selectOption(id);
+  const past=await p.evaluate(()=>{const t=new Date(Date.now()-121*60000);return new Date(+t-t.getTimezoneOffset()*60000).toISOString().slice(0,16)});
+  await p.locator('#f_line8At').fill(past);await p.locator('#line8Consent').check();await p.getByRole('button',{name:'登記待回覆'}).click();
+  await p.waitForFunction(()=>S.clients[0].lineFollowup8?.official?.firstAt);
+  assert.match(await p.locator('[role=dialog]').innerText(),/已滿 120 分鐘/);
+  await p.getByRole('button',{name:'已親自回覆'}).click();
+  await p.waitForFunction(()=>S.clients[0].lineFollowup8.official.repliedAt);
+  await p.reload();await p.waitForFunction(()=>S.clients[0].lineFollowup8?.official?.repliedAt);
+  await p.evaluate(()=>line8Open());assert.match(await p.locator('[role=dialog]').innerText(),/今日已完成回覆/);
+  await p.evaluate(()=>closeModal());
   const backup=await p.evaluate(async()=>{const pwd='test-backup-only-2026',cipher=await encrypt31(S,pwd),decoded=await decrypt31(cipher,pwd);let rejected=false;try{await decrypt31(cipher,'wrong-password-test')}catch{rejected=true}return {same:JSON.stringify(S)===JSON.stringify(decoded),rejected}});assert.deepEqual(backup,{same:true,rejected:true});
   // Simulated remote, never the live CRM. Verify an initial encrypted snapshot and re-login.
   await p.evaluate(()=>{go('home');sync61Open()});await p.locator('#sync61Admin').fill('demo');await p.locator('#sync61Pass').fill('test-backup-only-2026');await p.getByRole('button',{name:'登入並比對'}).click();
